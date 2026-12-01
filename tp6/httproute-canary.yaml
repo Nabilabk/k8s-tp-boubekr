@@ -11,10 +11,10 @@ spec:
       backendRefs:
         - name: api
           port: 8000
-          weight: 50
+          weight: 90
         - name: api-v2
           port: 8000
-          weight: 50
+          weight: 10
     - matches:
         - path: { type: PathPrefix, value: / }
       backendRefs:
