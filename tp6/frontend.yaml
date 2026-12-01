@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head><meta charset="utf-8"><title>TP6 - Nabila Boubekr</title>
+    <style>
+      body{font-family:sans-serif;max-width:600px;margin:60px auto;text-align:center}
+      #res{font-size:1.4em;margin:20px;padding:15px;background:#eef;border-radius:8px}
+      button{padding:10px 20px;font-size:1em;cursor:pointer}
+    </style></head>
+    <body>
+      <h1>Application 3-tiers : nginx → API → PostgreSQL</h1>
+      <div id="res">Chargement...</div>
+      <button onclick="charger()">Nouvelle visite</button>
+      <script>
+        function charger(){
+          fetch('/api/visites')
+            .then(r => r.json())
+            .then(d => document.getElementById('res').innerHTML =
+                  'Visites : <b>' + d.visites + '</b><br>Servi par le pod : <b>' + d.pod + '</b>')
+            .catch(e => document.getElementById('res').textContent = 'Erreur : ' + e);
+        }
+        charger();
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels: { app: frontend }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: frontend }
+  template:
+    metadata:
+      labels: { app: frontend }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits:   { cpu: 200m, memory: 64Mi }
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: frontend-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector: { app: frontend }
+  ports:
+    - port: 80
+      targetPort: 80
