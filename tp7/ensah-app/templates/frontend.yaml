@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+  labels:
+    {{- include "ensah-app.labels" . | nindent 4 }}
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head><meta charset="utf-8"><title>TP7 - Nabila Boubekr ({{ .Release.Name }})</title>
+    <style>
+      body{font-family:sans-serif;max-width:600px;margin:60px auto;text-align:center}
+      #res{font-size:1.4em;margin:20px;padding:15px;background:#eef;border-radius:8px}
+      button{padding:10px 20px;font-size:1em;cursor:pointer}
+    </style></head>
+    <body>
+      <h1>Application 3-tiers : nginx → API → PostgreSQL</h1>
+      <p>Release Helm : <b>{{ .Release.Name }}</b> — namespace : <b>{{ .Release.Namespace }}</b></p>
+      <div id="res">Chargement...</div>
+      <button onclick="charger()">Nouvelle visite</button>
+      <script>
+        function charger(){
+          fetch('/api/visites')
+            .then(r => r.json())
+            .then(d => document.getElementById('res').innerHTML =
+                  'Visites : <b>' + d.visites + '</b><br>Servi par le pod : <b>' + d.pod + '</b>')
+            .catch(e => document.getElementById('res').textContent = 'Erreur : ' + e);
+        }
+        charger();
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+    {{- include "ensah-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+        {{- include "ensah-app.labels" . | nindent 8 }}
+    spec:
+      {{- include "ensah-app.podSecurity" (dict "ctx" . "uid" 101) | trim | nindent 6 }}
+      containers:
+        - name: nginx
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          {{- include "ensah-app.containerSecurity" (dict "ctx" . "readOnly" false) | trim | nindent 10 }}
+          ports:
+            - containerPort: {{ .Values.frontend.port }}
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+          readinessProbe:
+            httpGet: { path: /, port: {{ .Values.frontend.port }} }
+            periodSeconds: 5
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: frontend-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+    {{- include "ensah-app.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: {{ .Values.frontend.port }}

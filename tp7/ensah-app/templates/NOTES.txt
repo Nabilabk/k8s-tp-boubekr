@@ -1,0 +1,8 @@
+Release {{ .Release.Name }} installée dans le namespace {{ .Release.Namespace }}.
+  API      : {{ .Values.api.replicas }} réplica(s), image {{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}
+  Frontend : {{ .Values.frontend.replicas }} réplica(s)
+  Postgres : volume de {{ .Values.postgres.storage }}
+
+Vérifier :  kubectl get pods,svc,pvc,httproute -n {{ .Release.Namespace }}
+Tester   :  curl -H "Host: {{ default "<hôte>" .Values.route.hostname }}" http://localhost:8888/api/visites
+            (après le port-forward du Service Envoy, voir README)

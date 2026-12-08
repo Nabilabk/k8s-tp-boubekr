@@ -1,0 +1,7 @@
+# Étape 5 : refus par défaut de tout le trafic entrant vers les Pods de dev
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny-ingress, namespace: dev }
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]

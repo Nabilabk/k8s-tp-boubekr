@@ -1,0 +1,23 @@
+# Question 3 : sorties de l'API limitées au DNS (CoreDNS) et à PostgreSQL
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: api-egress-dns-postgres, namespace: dev }
+spec:
+  podSelector:
+    matchLabels: { app: api }
+  policyTypes: ["Egress"]
+  egress:
+    - to:                                  # DNS : Pods CoreDNS de kube-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:                                  # PostgreSQL dans le même namespace
+        - podSelector:
+            matchLabels: { app: postgres }
+      ports:
+        - { protocol: TCP, port: 5432 }

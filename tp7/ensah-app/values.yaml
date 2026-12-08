@@ -1,0 +1,53 @@
+# Valeurs par défaut du chart ensah-app.
+# Elles sont surchargées par values-dev.yaml / values-prod.yaml (option -f) ou par --set.
+
+api:
+  replicas: 2
+  image:
+    repository: ensah/api          # image construite au TP6 et chargée avec "kind load docker-image"
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  port: 8000
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits:   { cpu: 500m, memory: 256Mi }
+  # emptyDir monté sur /tmp : indispensable avec readOnlyRootFilesystem (gunicorn y écrit ses fichiers de worker)
+  tmpVolume: true
+
+frontend:
+  replicas: 2
+  image:
+    # image nginx officielle qui tourne en non-root (uid 101) et écoute sur 8080
+    repository: nginxinc/nginx-unprivileged
+    tag: "1.27-alpine"
+    pullPolicy: IfNotPresent
+  port: 8080
+  resources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits:   { cpu: 200m, memory: 64Mi }
+
+postgres:
+  image:
+    repository: postgres
+    tag: "17"
+    pullPolicy: IfNotPresent
+  storage: 1Gi
+  db: ensah
+  user: ensah
+  password: ensah-tp7        # TP uniquement : en vrai on ne met jamais un mot de passe dans values.yaml
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+
+# Gateway partagée créée au TP6 (namespace default) ; voir gateway.yaml (allowedRoutes: All)
+gateway:
+  name: eg
+  namespace: default
+
+route:
+  hostname: ""               # ex. dev.ensah.local ; vide = toutes les requêtes
+
+# Durcissement des conteneurs (Partie B). false = conteneurs "comme au TP6",
+# utile pour montrer ce que Pod Security Admission (restricted) refuse.
+securite:
+  enabled: true

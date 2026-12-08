@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app: api
+    {{- include "ensah-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+        {{- include "ensah-app.labels" . | nindent 8 }}
+    spec:
+      {{- include "ensah-app.podSecurity" (dict "ctx" . "uid" 1000) | trim | nindent 6 }}
+      containers:
+        - name: api
+          image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+          {{- include "ensah-app.containerSecurity" (dict "ctx" . "readOnly" true) | trim | nindent 10 }}
+          ports:
+            - containerPort: {{ .Values.api.port }}
+          envFrom:
+            - secretRef:
+                name: {{ include "ensah-app.dbSecret" . }}
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: HOME            # gunicorn écrit $HOME/.gunicorn ; / est en lecture seule
+              value: /tmp
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+          readinessProbe:
+            httpGet: { path: /api/health, port: {{ .Values.api.port }} }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /api/health, port: {{ .Values.api.port }} }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          {{- if .Values.api.tmpVolume }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          {{- end }}
+      {{- if .Values.api.tmpVolume }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels:
+    app: api
+    {{- include "ensah-app.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: api
+  ports:
+    - port: {{ .Values.api.port }}
+      targetPort: {{ .Values.api.port }}

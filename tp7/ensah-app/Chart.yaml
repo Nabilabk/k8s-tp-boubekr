@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ensah-app
+description: Application 3-tiers (nginx -> API Flask -> PostgreSQL) du TP6, packagée en chart Helm - TP7 Kubernetes, Nabila Boubekr (GL ENSAH)
+type: application
+version: 0.1.0
+appVersion: "1.0"
