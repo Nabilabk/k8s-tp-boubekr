@@ -7,6 +7,7 @@ metadata:
     {{- include "ensah-app.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.api.replicas }}
+  progressDeadlineSeconds: 60
   selector:
     matchLabels:
       app: api
