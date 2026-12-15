@@ -2,7 +2,7 @@
 api:
   image:
     repository: ghcr.io/nabilabk/ensah-api
-    tag: "cd5ec4aac2c312af445ff08090692984f2dcf446"
+    tag: "18a1a5a19f7bc32f9083bdc867693ed00a0d4131"
     pullPolicy: IfNotPresent
   replicas: 3
   resources:
