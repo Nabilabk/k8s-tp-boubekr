@@ -1,0 +1,13 @@
+# Environnement dev : 1 réplica, 1Gi
+api:
+  replicas: 1
+  image:
+    repository: ghcr.io/nabilabk/ensah-api
+    tag: "latest"          # remplacé par le SHA du commit par la CI
+    pullPolicy: IfNotPresent
+frontend:
+  replicas: 1
+postgres:
+  storage: 1Gi
+route:
+  hostname: dev.ensah.local

@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Valeurs du chart ensah-app",
+  "type": "object",
+  "required": ["api", "postgres"],
+  "properties": {
+    "api": {
+      "type": "object",
+      "required": ["replicas", "image"],
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Nombre de réplicas de l'API (au moins 1)"
+        },
+        "image": {
+          "type": "object",
+          "required": ["repository", "tag"],
+          "properties": {
+            "repository": { "type": "string", "minLength": 1 },
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "description": "Tag de l'image de l'API (ne doit pas être vide)"
+            }
+          }
+        }
+      }
+    },
+    "frontend": {
+      "type": "object",
+      "properties": { "replicas": { "type": "integer", "minimum": 1 } }
+    },
+    "postgres": {
+      "type": "object",
+      "required": ["storage"],
+      "properties": {
+        "storage": { "type": "string", "pattern": "^[0-9]+(Mi|Gi|Ti)$" }
+      }
+    }
+  }
+}
