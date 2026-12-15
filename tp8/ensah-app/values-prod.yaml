@@ -1,5 +1,9 @@
 # Environnement prod : 3 réplicas, 5Gi, limites plus hautes
 api:
+  image:
+    repository: ghcr.io/nabilabk/ensah-api
+    tag: "cd5ec4aac2c312af445ff08090692984f2dcf446"
+    pullPolicy: IfNotPresent
   replicas: 3
   resources:
     requests: { cpu: 200m, memory: 256Mi }
