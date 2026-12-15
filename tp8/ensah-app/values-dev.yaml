@@ -3,7 +3,7 @@ api:
   replicas: 1
   image:
     repository: ghcr.io/nabilabk/ensah-api
-    tag: "latest"          # remplacé par le SHA du commit par la CI
+    tag: "cd5ec4aac2c312af445ff08090692984f2dcf446" # remplacé par le SHA du commit par la CI
     pullPolicy: IfNotPresent
 frontend:
   replicas: 1
